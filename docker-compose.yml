@@ -1,0 +1,52 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: bondforge-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-bondforge}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bondforge_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-bondforge}
+    ports:
+      - "5432:5432"
+    volumes:
+      - bondforge_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bondforge} -d ${POSTGRES_DB:-bondforge}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bondforge-backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-bondforge}:${POSTGRES_PASSWORD:-bondforge_dev_password}@postgres:5432/${POSTGRES_DB:-bondforge}
+      APP_ENV: production
+      LOG_LEVEL: INFO
+      MARKET_DATA_MODE: offline_sample
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: bondforge-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  bondforge_pgdata:
