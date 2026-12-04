@@ -4,7 +4,7 @@
 **Candidate Name:** [Dharshan M]
 **Institution & Roll Identifier:** [College of Engineering,Guindy| 2023103709]
 **GitHub Repository Link:** [https://github.com/dharshan-4125/Yubi_Assignment]
-**Target Commit Hash:** [Exact 7-to-40 character Git SHA]
+**Target Commit Hash:** [56ccebb]
 
 ## 1. Problem Definition
 Institutional fixed-income desks require deterministic, high-throughput bond valuation that strictly honors market conventions (day-count fractions, business-day adjustments, stub periods, compounding rules) while supporting market data ingestion and demand-sensitivity analytics. Naive floating-point calculators introduce rounding drift, mis-handle irregular coupons, and fail silently on edge yields. BondForge solves Problem 1 with a 28-digit `Decimal` pricing engine, a safeguarded YTM solver, and a vectorized batch pipeline.
